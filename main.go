@@ -39,7 +39,7 @@ import (
 //go:embed web/*
 var assets embed.FS
 
-const release = "0.1.3"
+const release = "0.1.4"
 const maxRootfs = 32 * 1024 * 1024
 const keepPassword = "__KEEP_PASSWORD__"
 

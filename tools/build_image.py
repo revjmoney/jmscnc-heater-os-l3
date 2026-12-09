@@ -4,7 +4,7 @@ from pathlib import Path
 from image_format import unpack_image, pack_image, put
 
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='0.1.3'
+VERSION='0.1.4'
 BASE_SHA='5b3fbe1132f050d770f25f91a97312b098496aba856f76e52c336c69c31953c1'
 BACKUP_FILES={'cgminer.conf','network.conf','dropbear','shadow','lighttpd-htdigest.user','dropbear_rsa_host_key'}
 
@@ -23,6 +23,13 @@ if [ ! -f /config/.l3lab-defaults-v1 ]; then
     chmod 400 /config/shadow
     echo initialized > /config/.l3lab-defaults-v1
     sync
+fi
+# Owner SSH keys kept in /config survive reboots (the rootfs is a RAM copy of NAND).
+if [ -f /config/authorized_keys ]; then
+    mkdir -p /home/root/.ssh
+    cp /config/authorized_keys /home/root/.ssh/authorized_keys
+    chmod 700 /home/root/.ssh
+    chmod 600 /home/root/.ssh/authorized_keys
 fi
 '''
 SCHEDULER_SCRIPT='''#!/bin/sh
