@@ -39,7 +39,7 @@ import (
 //go:embed web/*
 var assets embed.FS
 
-const release = "0.1.4"
+const release = "0.1.5"
 const maxRootfs = 32 * 1024 * 1024
 const keepPassword = "__KEEP_PASSWORD__"
 
@@ -297,6 +297,9 @@ func nullablePositive(v any) any {
 	return n
 }
 func (a *App) status() (any, error) {
+	if cpuMode() {
+		return a.cpuStatus()
+	}
 	commands := []string{"version", "summary", "stats", "pools"}
 	results := make([]map[string][]map[string]any, 4)
 	errs := make([]error, 4)
@@ -513,6 +516,11 @@ func (a *App) writable(r *http.Request) error {
 		if e != nil || u.Host != r.Host || (u.Scheme != "http" && u.Scheme != "https") {
 			return fail(403, "Cross-origin request rejected")
 		}
+	}
+	if cpuMode() {
+		// CPU-miner mode turns cgminer off on purpose, so its API cannot answer the model check.
+		// The firmware updater still checks the model in the signed manifest.
+		return nil
 	}
 	v, e := a.api("version")
 	if e != nil {

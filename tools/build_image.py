@@ -4,7 +4,7 @@ from pathlib import Path
 from image_format import unpack_image, pack_image, put
 
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='0.1.4'
+VERSION='0.1.5'
 BASE_SHA='5b3fbe1132f050d770f25f91a97312b098496aba856f76e52c336c69c31953c1'
 BACKUP_FILES={'cgminer.conf','network.conf','dropbear','shadow','lighttpd-htdigest.user','dropbear_rsa_host_key'}
 
@@ -30,6 +30,15 @@ if [ -f /config/authorized_keys ]; then
     cp /config/authorized_keys /home/root/.ssh/authorized_keys
     chmod 700 /home/root/.ssh
     chmod 600 /home/root/.ssh/authorized_keys
+fi
+'''
+# Owner boot hook: runs /config/boot.sh (persistent) last in boot, in the background.
+# Lets the owner run something else (for example a CPU miner) without reflashing.
+BOOTHOOK_SCRIPT='''#!/bin/sh
+[ "$1" = start ] || [ -z "$1" ] || exit 0
+if [ -f /config/boot.sh ]; then
+    mkdir -p /tmp/l3lab
+    (sh /config/boot.sh > /tmp/l3lab/boot-hook.log 2>&1 < /dev/null &)
 fi
 '''
 SCHEDULER_SCRIPT='''#!/bin/sh
@@ -100,6 +109,8 @@ def build(base,backup,binary,signer,keydir,destination):
     put(entries,'etc/l3lab/update-public.key',public.read_bytes(),0o100644)
     put(entries,'etc/init.d/l3lab-scheduler',SCHEDULER_SCRIPT.encode(),0o100755)
     put(entries,'etc/rcS.d/S75l3lab-scheduler',b'../init.d/l3lab-scheduler',0o120777)
+    put(entries,'etc/init.d/l3lab-boothook',BOOTHOOK_SCRIPT.encode(),0o100755)
+    put(entries,'etc/rcS.d/S98l3lab-boothook',b'../init.d/l3lab-boothook',0o120777)
     setup=original['etc/init.d/bitmainer_setup.sh'][1].decode()
     needle='echo NO_START=1 > /config/dropbear'
     if setup.count(needle)!=1:raise ValueError('Unexpected stock SSH startup script')
@@ -107,7 +118,7 @@ def build(base,backup,binary,signer,keydir,destination):
     put(entries,'etc/init.d/bitmainer_setup.sh',setup.encode(),0o100755)
     watchdog=original['sbin/monitorcg'][1].decode()
     if watchdog.count('sleep $check_inter')!=1:raise ValueError('Unexpected watchdog script')
-    watchdog=watchdog.replace('sleep $check_inter','sleep $check_inter\n\t[ -e /tmp/l3lab/staged/install.lock ] && continue')
+    watchdog=watchdog.replace('sleep $check_inter','sleep $check_inter\n\t[ -e /tmp/l3lab/staged/install.lock ] && continue\n\t[ -e /tmp/l3lab/cgminer.off ] && continue')
     put(entries,'sbin/monitorcg',watchdog.encode(),0o100755)
     put(entries,'www/pages/classic.html',original['www/pages/index.html'][1],0o100644)
     for name in ('index.html','style.css','app.js','monkey.png'):
@@ -153,6 +164,7 @@ cp -Rp overlay/sbin/. /sbin/
 cp -Rp overlay/www/. /www/
 # Preserve symlink startup placement; this overlay is temporary until NAND installation.
 ln -sf ../init.d/l3lab-scheduler /etc/rcS.d/S75l3lab-scheduler
+ln -sf ../init.d/l3lab-boothook /etc/rcS.d/S98l3lab-boothook
 mkdir -p /tmp/l3lab
 /etc/init.d/l3lab-defaults
 cp /config/dropbear /etc/default/dropbear

@@ -40,7 +40,7 @@ class ImageTests(unittest.TestCase):
         if not path.exists():self.skipTest('Build hotfix first')
         with tarfile.open(path,'r:gz') as archive:
             members=archive.getmembers()
-            self.assertEqual(len(members),7)
+            self.assertEqual(len(members),8)
             self.assertTrue(members[0].issym())
             self.assertEqual(members[0].name,'l3lab-root')
             self.assertEqual(members[0].linkname,'/')
