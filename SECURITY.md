@@ -3,7 +3,7 @@
 Please report security problems privately, not in a public issue, discussion or pull request.
 
 Report them through GitHub private vulnerability reporting:
-https://github.com/revjmoney/jmscnc-heater-os-l3/security/advisories/new
+https://github.com/revjmoney/orphan-l3/security/advisories/new
 
 Include what the problem is, how to reproduce it, and the version or commit you tested.
 Only the maintainer sees the report. Fixes go to the latest version on `main`.

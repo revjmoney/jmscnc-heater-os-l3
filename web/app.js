@@ -99,7 +99,7 @@ async function loadUpdateState(){
  if(!active&&updateTimer){clearInterval(updateTimer);updateTimer=null}
 }
 $('stage-update').onclick=()=>action(async()=>{
- const file=$('firmware-file').files[0];if(!file)throw Error('Choose an JMSCNC Heater OS update package.');
+ const file=$('firmware-file').files[0];if(!file)throw Error('Choose an ORPHAN/L3+ update package.');
  const form=new FormData();form.append('firmware',file);
  renderUpdateState({state:'preparing',message:'Preparing the update and recovery image. Keep this page open.'});
  try{const update=await request('stage-update',form);renderUpdateState({...update,state:'staged'});notify('Ready. Download the recovery image below, then review installation.')}

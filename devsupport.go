@@ -378,7 +378,7 @@ func (a *App) devSupportTick(c poolClient, now time.Time) error {
 		state.State = "error"
 		state.Message = e.Error()
 	} else if !d.Enabled || d.Percent == 0 {
-		state.State, state.Message = "off", "Dev support is turned off. Thank you for trying JMSCNC Heater OS."
+		state.State, state.Message = "off", "Dev support is turned off. Thank you for trying ORPHAN/L3+."
 	} else if reason != "" {
 		state.State, state.Message = "skipped", reason
 	}

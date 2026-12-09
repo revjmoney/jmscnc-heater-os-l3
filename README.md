@@ -1,23 +1,22 @@
-# JMSCNC Heater OS (L3+ edition)
+# ORPHAN/L3+
 
-Open-source custom firmware for the **Bitmain Antminer L3+** (Scrypt / LTC+DOGE),
-built to run the miner as a controllable winter space heater with a clean local
-dashboard. It adds a browser console, live graphs, dark/light themes, searchable
-settings, SSH control, a daily Off/On mining schedule, and an owner-signed web
-updater, on top of your own Bitmain stock firmware.
+Open-source custom firmware for the **Bitmain Antminer L3+** (Scrypt / LTC+DOGE) by
+**Rev. J. Money / JMSCNC**. It runs the miner as a controllable winter space heater
+with a clean local dashboard, and it can also mine on the control board's own CPU
+with the hashboards unplugged. Built on JMSCNC Heater OS. Version **0.1.9**.
 
-By [Rev. J. Money](https://jmscnc.com) / **JMSCNC**. Version **0.1.3**.
+[jmscnc.com](https://jmscnc.com) · [rotatocam.com](https://rotatocam.com) ·
+[☕ Buy me a coffee](https://buymeacoffee.com/revjmoney)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Go](https://github.com/revjmoney/jmscnc-heater-os-l3/actions/workflows/go.yml/badge.svg)](https://github.com/revjmoney/jmscnc-heater-os-l3/actions/workflows/go.yml)
-[![CodeQL](https://github.com/revjmoney/jmscnc-heater-os-l3/actions/workflows/codeql.yml/badge.svg)](https://github.com/revjmoney/jmscnc-heater-os-l3/actions/workflows/codeql.yml)
-[![gitleaks](https://github.com/revjmoney/jmscnc-heater-os-l3/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/revjmoney/jmscnc-heater-os-l3/actions/workflows/gitleaks.yml)
+[![Go](https://github.com/revjmoney/orphan-l3/actions/workflows/go.yml/badge.svg)](https://github.com/revjmoney/orphan-l3/actions/workflows/go.yml)
+[![CodeQL](https://github.com/revjmoney/orphan-l3/actions/workflows/codeql.yml/badge.svg)](https://github.com/revjmoney/orphan-l3/actions/workflows/codeql.yml)
+[![gitleaks](https://github.com/revjmoney/orphan-l3/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/revjmoney/orphan-l3/actions/workflows/gitleaks.yml)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?logo=buymeacoffee&logoColor=000)](https://buymeacoffee.com/revjmoney)
 
-> **Status: software-tested, not yet hardware-qualified on a second unit.** The
-> earlier 0.1.3 build was made and ran on the author's own L3+ (dashboard,
-> SSH, mining and both fans came back after reboot). This public release has the
-> same code plus the rebrand and the dev-support slice. Treat NAND flashing as
-> brick-risk and keep a recovery method ready. See [Safety](#safety-and-recovery).
+> **Status:** runs on the author's own L3+ control board (0.1.9 flashed and
+> read back 2026-12-09). Not yet qualified on a second unit. Treat NAND flashing
+> as brick-risk and keep a recovery method ready. See [Safety](#safety-and-recovery).
 
 - No cloud account, no analytics, no dashboard telemetry.
 - The stock `cgminer` mining binary is kept **byte-for-byte unchanged**.
@@ -28,13 +27,35 @@ By [Rev. J. Money](https://jmscnc.com) / **JMSCNC**. Version **0.1.3**.
 
 ## Screenshots
 
-| Overview | Developer support |
+| CPU mining (no hashboards) | Hashboard mining |
 |---|---|
-| [![Overview](docs/screenshots/overview.jpg)](docs/screenshots/overview.jpg) | [![Developer support](docs/screenshots/dev-support.jpg)](docs/screenshots/dev-support.jpg) |
+| [![CPU mining](docs/screenshots/cpu-mining.jpg)](docs/screenshots/cpu-mining.jpg) | [![Overview](docs/screenshots/overview.jpg)](docs/screenshots/overview.jpg) |
 | **Hashboards & ASIC map** | **Mining settings** |
 | [![Hashboards](docs/screenshots/hashboards.jpg)](docs/screenshots/hashboards.jpg) | [![Mining settings](docs/screenshots/mining-settings.jpg)](docs/screenshots/mining-settings.jpg) |
+| **System & SSH** | **Developer support** |
+| [![System](docs/screenshots/system.jpg)](docs/screenshots/system.jpg) | [![Developer support](docs/screenshots/dev-support.jpg)](docs/screenshots/dev-support.jpg) |
+| **SSH login menu** | **OLED screen (demo intro)** |
+| [![Login menu](docs/screenshots/login-menu.jpg)](docs/screenshots/login-menu.jpg) | [![OLED](docs/screenshots/oled-intro.png)](docs/screenshots/oled-intro.png) |
 
-<sub>Shown with example mining data (synthetic pool, worker, and metrics); no real account or network details.</sub>
+<sub>Dashboard shots use a simulated miner with example data (example pool and worker, made-up
+numbers); no real account or network details. The login menu was captured from a real board.</sub>
+
+---
+
+## What's new in 0.1.9
+
+- **Renamed ORPHAN/L3+** across the dashboard, with jmscnc.com, rotatocam.com and
+  Buy me a coffee links in the header and footer.
+- **CPU mining mode** (since 0.1.5): with the hashboards unplugged the control
+  board's own ARM CPU mines yespowerr16 on its own. The dashboard switches to a CPU view:
+  live H/s, shares, CPU use chart, expected earnings, miner log.
+- **Live hardware panel**: the blue/green/red LEDs, both fan RPMs from the tach
+  pins, a manual fan slider saved across reboots, CPU busy.
+- **Share sound**: the board beeper plays a short chirp (or any MIDI you upload)
+  on every accepted share.
+- Companion board tools (CPU miner, SSD1306 OLED status screen and demo show,
+  the SSH login menu with a hashboard mode switch and a per-connector hashboard
+  health check) live in a separate project and are not part of this repo yet.
 
 ---
 
@@ -184,17 +205,17 @@ bootstrap. Short version:
    live firmware is the July 10, 2019 base.
 2. **Bootstrap the dashboard.** You have two routes:
    - **Web bootstrap:** in stock *System → Upgrade*, upload
-     `firmware/l3lab-0.1.3-web-bootstrap-candidate.tar.gz` with "keep settings".
+     `firmware/l3lab-0.1.9-web-bootstrap-candidate.tar.gz` with "keep settings".
      A stock signature error is expected and does **not** prove success. Reload
-     the miner's root page and check JMSCNC Heater OS loads and shows the correct
+     the miner's root page and check ORPHAN/L3+ loads and shows the correct
      model. If it does not, stop and use the SSH/recovery route instead; do not
      re-upload packages repeatedly.
    - **SSH overlay:** with root SSH (from the unlock above), review and run
-     `firmware/l3lab-0.1.3-bootstrap-overlay.tar.gz`'s `install-overlay.sh`. This
+     `firmware/l3lab-0.1.9-bootstrap-overlay.tar.gz`'s `install-overlay.sh`. This
      installs the temporary dashboard into RAM; a reboot loses it until the
      signed update is written.
-3. **Stage the signed update.** In JMSCNC Heater OS → *Firmware updates*, upload
-   the **owner-signed** `firmware/l3lab-0.1.3-update.tar.gz`. The backend checks
+3. **Stage the signed update.** In ORPHAN/L3+ → *Firmware updates*, upload
+   the **owner-signed** `firmware/l3lab-0.1.9-update.tar.gz`. The backend checks
    the owner signature, model, payload hash, uImage CRCs, the real rootfs
    partition, good NAND blocks, spare capacity and RAM. Any failed check blocks
    installation.
@@ -218,6 +239,9 @@ Open `http://<miner-ip>/` (press Ctrl+F5 if the browser cached old files).
 
 - **Overview:** live hashrate, accepted/rejected, hottest chip, hardware errors,
   in-browser hashrate and temperature charts, board health, fans, active pool.
+- **CPU mining view** (hashboards unplugged, cgminer off): CPU hashrate and
+  shares, CPU use chart, LEDs, fan RPMs and fan slider, share sound, expected
+  earnings, live miner log. Hashboard-only pages are hidden in this mode.
 - **Hashboards:** per-chain ASIC map (72 per board), temps, hardware errors.
 - **Pools & workers:** edit pool failover order; stored passwords are preserved
   unless replaced.
@@ -236,7 +260,7 @@ flash-write loop runs on the miner.
 
 ## Developer support (the 1% slice)
 
-JMSCNC Heater OS is free and open source. To help fund the work, it can donate a
+ORPHAN/L3+ is free and open source. To help fund the work, it can donate a
 small, clearly shown slice of each hour's mining to the developer's pool, then
 switch straight back to your own pools.
 
@@ -297,7 +321,7 @@ rely on it unattended.
 
 The `l3lab`/`l3lab.cgi` names inside the firmware are kept as internal
 identifiers so the backend code and tests stay stable; the user-facing branding
-is JMSCNC Heater OS.
+is ORPHAN/L3+ (built on JMSCNC Heater OS).
 
 ---
 

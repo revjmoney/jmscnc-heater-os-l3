@@ -45,3 +45,6 @@ pre.log{max-height:260px;height:260px;margin:0;padding:8px 10px;font-size:10.5px
 @keyframes gflash{0%{opacity:1}50%{opacity:.1}}
 @media(max-width:1150px){.grid.three{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.grid.three{grid-template-columns:1fr}}
+
+.brand{font-size:19px;letter-spacing:2px}.brand small{letter-spacing:1.2px}.coffee{display:inline-flex;align-items:center;gap:6px;background:#ffdd00;color:#14110a!important;font-weight:700;border:1px solid #e6c200;border-radius:8px;padding:6px 12px;text-decoration:none;white-space:nowrap;font-size:12px}.coffee:hover{background:#ffe94d}.aside-bottom .coffee{display:flex;width:fit-content;margin:10px 0 8px}@media(max-width:760px){.header-actions .coffee{display:none}}
+.coffee-big{font-size:14px;padding:9px 16px}

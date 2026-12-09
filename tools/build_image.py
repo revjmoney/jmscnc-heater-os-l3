@@ -4,7 +4,7 @@ from pathlib import Path
 from image_format import unpack_image, pack_image, put
 
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='0.1.8'
+VERSION='0.1.9'
 BASE_SHA='5b3fbe1132f050d770f25f91a97312b098496aba856f76e52c336c69c31953c1'
 BACKUP_FILES={'cgminer.conf','network.conf','dropbear','shadow','lighttpd-htdigest.user','dropbear_rsa_host_key'}
 
@@ -131,7 +131,7 @@ def build(base,backup,binary,signer,keydir,destination):
         if 'miner-monitor' in e.name and stat.S_ISREG(e.fields[1]) and not e.name.startswith('var/lib/opkg/'):
             entries.remove(e);removed.append(e.name)
     put(entries,'www/pages/monitor.html',b'<!doctype html><meta charset="utf-8"><title>Local monitoring</title><p>Cloud monitoring is removed in L3 Lab. <a href="index.html">Open local dashboard</a></p>')
-    info=dict(name='JMSCNC Heater OS',edition='L3+ edition',release=VERSION,model='Antminer L3+',base='Bitmain 201907101440-384M',base_sha256=BASE_SHA,backup_sha256=sha(backup.read_bytes()),owner_key_sha256=sha(public.read_bytes()),cgminer_sha256=sha(original['usr/bin/cgminer'][1]),hardware_validation='pending',initial_web_install='Stock Bitmain 2019 signature gate: bootstrap/recovery required',dev_support='On at 1% by default, opt-out (0-5%). Runtime pool time-slice to the JMSCNC developer pool; saved pools never modified; no fallback pool. Stock miner binary retained byte-for-byte.',telemetry='Vendor miner-monitor removed; no dashboard telemetry',schedule='One daily Off/On window; CGMiner ASIC pause API, fan operation needs hardware validation',support='buymeacoffee.com/revjmoney, jmscnc.com')
+    info=dict(name='ORPHAN/L3+',edition='L3+ edition, built on JMSCNC Heater OS',release=VERSION,model='Antminer L3+',base='Bitmain 201907101440-384M',base_sha256=BASE_SHA,backup_sha256=sha(backup.read_bytes()),owner_key_sha256=sha(public.read_bytes()),cgminer_sha256=sha(original['usr/bin/cgminer'][1]),hardware_validation='pending',initial_web_install='Stock Bitmain 2019 signature gate: bootstrap/recovery required',dev_support='On at 1% by default, opt-out (0-5%). Runtime pool time-slice to the JMSCNC developer pool; saved pools never modified; no fallback pool. Stock miner binary retained byte-for-byte.',telemetry='Vendor miner-monitor removed; no dashboard telemetry',schedule='One daily Off/On window; CGMiner ASIC pause API, fan operation needs hardware validation',support='buymeacoffee.com/revjmoney, jmscnc.com')
     put(entries,'etc/l3lab/build.json',(json.dumps(info,indent=2)+'\n').encode())
     candidate=pack_image(header,entries);_,checked=unpack_image(candidate);new={e.name:(e.fields,e.data) for e in checked}
     if new['usr/bin/cgminer'][1]!=original['usr/bin/cgminer'][1]:raise AssertionError('Mining daemon unexpectedly changed')
