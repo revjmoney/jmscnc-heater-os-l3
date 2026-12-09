@@ -25,6 +25,33 @@ with the hashboards unplugged. Built on JMSCNC Heater OS. Version **0.1.9**.
 
 ---
 
+## OLED demo show (real video, real piezo sound)
+
+[![ORPHAN/L3+ demo show, filmed on the board](docs/screenshots/oled-demo-poster.jpg)](docs/video/orphan-l3-demo.mp4)
+
+**[Watch the full 13 minute show (MP4)](docs/video/orphan-l3-demo.mp4)** ·
+[60 second preview](docs/video/orphan-l3-demo-preview.mp4)
+
+Filmed with a webcam pointed at the little SSD1306 screen sitting on a 3D printer bed (that's
+its reflection underneath). Nothing is edited in: the picture is the board drawing every frame
+itself, and the music is an original 1-bit lofi beat played on the board's own **piezo beeper**.
+The beeper has no sound chip, so the board plays the music by DMA: a hardware timer fires the
+EDMA controller 62,500 times a second, which flips the beeper pin from a buffer in on-chip RAM.
+The CPU only refills the buffer, so the 42 effects keep their full frame rate.
+
+> **About that sound:** it's coming out of the tiny **1/4 inch piezo buzzer** soldered on the
+> BeagleBone-based control board, a part made to go "beep" and nothing else. It can only be fully
+> on or fully off, and it has almost no bass. That's why the lofi sounds like it's being played on
+> a kazoo and a Stylophone by a sick robot. That's not the webcam; that's the real thing.
+
+When the miner is paused (`mine off` in the SSH menu) the screen runs the show: 42 effects
+including **ROTATOCAM** ([rotatocam.com](https://rotatocam.com), 4-axis rotary CAM) and
+**JMSCNC** ([jmscnc.com](https://jmscnc.com)), a scroller and a credits roll.
+
+[![All 42 effects](docs/screenshots/oled-effects.png)](docs/screenshots/oled-effects.png)
+
+---
+
 ## Screenshots
 
 | CPU mining (no hashboards) | Hashboard mining |
