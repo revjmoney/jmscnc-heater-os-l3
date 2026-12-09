@@ -25,6 +25,9 @@ func TestCPUModeStatusReadsMinerFile(t *testing.T) {
 		t.Fatal(e)
 	}
 	s := v.(map[string]any)
+	if c := s["cpu"].(map[string]any); c["connected"] != true || c["system"] == nil {
+		t.Fatalf("bad cpu block %v", c)
+	}
 	if s["mode"] != "cpu" || s["unit"] != "H/s" || s["hashrate"] != 1.8 || s["accepted"] != 3.0 || s["rejected_percent"] != 25.0 {
 		t.Fatalf("bad status %v", s)
 	}

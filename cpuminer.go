@@ -13,7 +13,7 @@ import (
 
 var (
 	cgminerOffFlag = "/tmp/l3lab/cgminer.off"
-	cpuStatusPath  = "/tmp/l3cpu.json"
+	cpuStatusPath  = "/tmp/l3lab/l3cpu.json" // root-only directory
 )
 
 func cpuMode() bool { _, e := os.Stat(cgminerOffFlag); return e == nil }
@@ -52,5 +52,35 @@ func (a *App) cpuStatus() (any, error) {
 		"hashrate": number(s["hashrate"]), "average_hashrate": number(s["average_hashrate"]), "unit": "H/s",
 		"elapsed": number(s["elapsed"]), "accepted": accepted, "rejected": rejected, "stale": 0, "hardware_errors": 0, "rejected_percent": pct,
 		"frequency": nil, "fans": []any{nil, nil}, "boards": boards, "pools": []map[string]any{pool}, "warnings": warnings,
-		"raw": map[string]any{"cpu_miner": s}, "preview": a.Preview}, nil
+		"raw": map[string]any{"cpu_miner": s}, "preview": a.Preview,
+		"cpu": map[string]any{"hashes": number(s["hashes"]), "submitted": number(s["submitted"]), "difficulty": number(s["difficulty"]), "connected": connected, "earnings": s["earnings"], "system": boardStats()}}, nil
+}
+
+// boardStats: a few cheap numbers from /proc for the CPU-miner page.
+func boardStats() map[string]any {
+	out := map[string]any{}
+	if b, e := os.ReadFile("/proc/loadavg"); e == nil {
+		if f := strings.Fields(string(b)); len(f) >= 3 {
+			out["load"] = []float64{number(f[0]), number(f[1]), number(f[2])}
+		}
+	}
+	if b, e := os.ReadFile("/proc/uptime"); e == nil {
+		if f := strings.Fields(string(b)); len(f) >= 1 {
+			out["uptime"] = number(f[0])
+		}
+	}
+	if b, e := os.ReadFile("/proc/meminfo"); e == nil {
+		kb := map[string]float64{}
+		for _, l := range strings.Split(string(b), "\n") {
+			if f := strings.Fields(l); len(f) >= 2 {
+				kb[strings.TrimSuffix(f[0], ":")] = number(f[1])
+			}
+		}
+		if kb["MemTotal"] > 0 {
+			free := kb["MemFree"] + kb["Buffers"] + kb["Cached"]
+			out["mem_total_mb"] = kb["MemTotal"] / 1024
+			out["mem_used_mb"] = (kb["MemTotal"] - free) / 1024
+		}
+	}
+	return out
 }
