@@ -47,6 +47,7 @@ The CPU only refills the buffer, so the 42 effects keep their full frame rate.
 When the miner is paused (`mine off` in the SSH menu) the screen runs the show: 42 effects
 including **ROTATOCAM** ([rotatocam.com](https://rotatocam.com), 4-axis rotary CAM) and
 **JMSCNC** ([jmscnc.com](https://jmscnc.com)), a scroller and a credits roll.
+The source (C for the board, Python for the music) is in **[`board-demo/`](board-demo/)**.
 
 [![All 42 effects](docs/screenshots/oled-effects.png)](docs/screenshots/oled-effects.png)
 
@@ -80,8 +81,9 @@ numbers); no real account or network details. The login menu was captured from a
   pins, a manual fan slider saved across reboots, CPU busy.
 - **Share sound**: the board beeper plays a short chirp (or any MIDI you upload)
   on every accepted share.
-- Companion board tools (CPU miner, SSD1306 OLED status screen and demo show,
-  the SSH login menu with a hashboard mode switch and a per-connector hashboard
+- The OLED status screen, demo show and piezo music player are in
+  [`board-demo/`](board-demo/). The other companion board tools (CPU miner, the
+  SSH login menu with a hashboard mode switch and a per-connector hashboard
   health check) live in a separate project and are not part of this repo yet.
 
 ---

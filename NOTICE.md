@@ -21,6 +21,13 @@ licenses and are **not redistributed here**.
 - **Your miner's configuration and keys** (pool settings, login hashes, SSH host
   key): private to your hardware. Supply them as a settings backup `.tar`.
 
+## Board demo (`board-demo/`)
+
+- `board-demo/oled/` is **GPL-3.0** (`board-demo/oled/COPYING`): `demo_acid.h` is a port of
+  **Acidwarp** (Noah Spurrier; Linux port Steven Wills; SDL port Boris Gjenero,
+  https://github.com/dreamlayers/acidwarp), distributed under the GPL.
+- `board-demo/lofi/` is MIT like the rest of this repository.
+
 ## GPL and other upstream components (shipped inside the stock image, not here)
 
 - **CGMiner** (the `cgminer` binary and its scrypt driver): **GPL-3.0**. JMSCNC
