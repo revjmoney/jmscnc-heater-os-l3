@@ -29,7 +29,8 @@ with the hashboards unplugged. Built on JMSCNC Heater OS. Version **0.1.9**.
 
 [![ORPHAN/L3+ demo show, filmed on the board](docs/screenshots/oled-demo-poster.jpg)](docs/video/orphan-l3-demo.mp4)
 
-**[Watch the full 13 minute show (MP4)](docs/video/orphan-l3-demo.mp4)** ·
+**[▶ Watch on YouTube](https://youtu.be/2xZaFKzaQ5Y)** (full 13 minute show, chapter per effect) ·
+[MP4 in this repo](docs/video/orphan-l3-demo.mp4) ·
 [60 second preview](docs/video/orphan-l3-demo-preview.mp4)
 
 Filmed with a webcam pointed at the little SSD1306 screen sitting on a 3D printer bed (that's

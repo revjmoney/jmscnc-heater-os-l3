@@ -1,6 +1,6 @@
 # ORPHAN/L3+ board demo: OLED demo show + piezo lofi
 
-The code behind the [demo show video](../README.md#oled-demo-show-real-video-real-piezo-sound).
+The code behind the [demo show video](https://youtu.be/2xZaFKzaQ5Y).
 Both programs run on the Antminer L3+ control board itself (TI AM3352, one Cortex-A8 at 850 MHz,
 a BeagleBone-style design) as plain static Linux binaries. No kernel module, no device tree overlay.
 
