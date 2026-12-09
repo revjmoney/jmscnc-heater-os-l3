@@ -13,8 +13,9 @@ function tween(el,to,digits,suffix=''){const from=Number(el.dataset.v||to);el.da
 function burst(text){const core=$('cpu-core');core.classList.remove('hit');void core.offsetWidth;core.classList.add('hit');const toast=node('div',text,'share-toast');$('cpu-hero').append(toast);setTimeout(()=>toast.remove(),2600)}
 function cpuCharts(){if(!$('cpu-hash-chart'))return;const minutes=Number($('cpu-range').value||60),now=Date.now()/1000,rows=cpuHist.filter(p=>p.time>=now-minutes*60);
   chart('cpu-hash-chart',rows.map(p=>({time:p.time,value:p.hashrate})),'var(--accent)','Hashrate in H/s');
+  chart('cpu-load-chart',rows.filter(p=>p.cpu!=null).map(p=>({time:p.time,value:p.cpu})),'var(--accent)','Board CPU busy %');
   chart('cpu-share-chart',rows.map(p=>({time:p.time,value:p.accepted})),'var(--amber)','Accepted shares since the miner started')}
-function renderCPU(s){
+function renderCPU(s){if(!hwTimer){hwTimer=setInterval(()=>{if(!document.hidden)loadHW()},3000);loadHW()}loadLog();if(!shareLoaded){shareLoaded=true;action(loadShareSound)}
   document.body.classList.add('cpu-mode');
   const c=s.cpu||{},e=c.earnings||{},sys=c.system||{},prev=cpuLast;cpuLast=s;
   $('connection').textContent=c.connected?'● MINING':'● RECONNECTING';
@@ -49,13 +50,37 @@ function renderCPU(s){
   const rows=[['Algorithm',String(s.algo||'').toUpperCase()],['Worker',pool.worker||'—'],['Shares sent',fmt(c.submitted)],['Pool difficulty',fmt(c.difficulty,4)],['Board load',(sys.load||[]).map(v=>fmt(v,2)).join(' · ')||'—'],['Board memory',sys.mem_total_mb?fmt(sys.mem_used_mb)+' / '+fmt(sys.mem_total_mb)+' MB':'—'],['Miner up',dur(s.elapsed)]];
   const tb=$('cpu-stats');tb.replaceChildren();for(const[k,v]of rows){const tr=node('tr');tr.append(node('th',k),node('td',v));tb.append(tr)}
   // share burst when the pool accepts a new share
-  if(prev&&s.accepted>prev.accepted&&s.elapsed>=prev.elapsed)burst(s.accepted-prev.accepted>1?`+${s.accepted-prev.accepted} shares accepted`:'Share accepted!');
+  if(prev&&s.accepted>prev.accepted&&s.elapsed>=prev.elapsed){greenFlash();}if(prev&&s.accepted>prev.accepted&&s.elapsed>=prev.elapsed)burst(s.accepted-prev.accepted>1?`+${s.accepted-prev.accepted} shares accepted`:'Share accepted!');
   if(prev&&s.rejected>prev.rejected&&s.elapsed>=prev.elapsed)notify('The pool rejected a share',true);
   // history (a miner restart resets its counters: keep the chart honest by starting fresh)
   if(cpuHist.length&&s.accepted<cpuHist[cpuHist.length-1].accepted)cpuHist=[];
-  if(!cpuHist.length||s.time-cpuHist[cpuHist.length-1].time>=8){cpuHist.push({time:s.time,hashrate:s.hashrate,accepted:s.accepted});cpuHist=cpuHist.filter(p=>p.time>Date.now()/1000-24*3600).slice(-8640);try{localStorage.setItem(cpuKey,JSON.stringify(cpuHist))}catch{}}
+  if(!cpuHist.length||s.time-cpuHist[cpuHist.length-1].time>=8){cpuHist.push({time:s.time,hashrate:s.hashrate,accepted:s.accepted,cpu:hwLast?.cpu?.busy??null});cpuHist=cpuHist.filter(p=>p.time>Date.now()/1000-24*3600).slice(-8640);try{localStorage.setItem(cpuKey,JSON.stringify(cpuHist))}catch{}}
   cpuCharts();
   $('updated').textContent='Updated '+new Date(s.time*1000).toLocaleTimeString();
   if(s.warnings&&s.warnings.length&&$('error').hidden)notify(s.warnings.join(' · '),true);
 }
 document.addEventListener('DOMContentLoaded',()=>{if($('cpu-range'))$('cpu-range').onchange=cpuCharts});
+
+// Share sound: what the beeper plays after each accepted share (woop, Dixie call, or an uploaded MIDI).
+let shareLoaded=false;
+async function loadShareSound(){const d=await request('share-sound'),s=d.share_sound;$('ss-enabled').checked=s.enabled;$('ss-sound').value=s.sound;$('ss-max').value=s.max_seconds;$('ss-sound').querySelector('[value=midi]').disabled=!d.has_file;let t=d.has_file?`Uploaded: ${s.name} · ${s.notes} notes · ${fmt(s.seconds,1)} s long`:'No MIDI uploaded yet.';if(!d.player_installed)t+=' The beeper player (/config/beep) is not installed on this board.';$('ss-file').textContent=t;$('ss-remove').disabled=!d.has_file||!!settings?.preview}
+$('ss-save').onclick=()=>action(async()=>{await request('share-sound-save',{enabled:$('ss-enabled').checked,sound:$('ss-sound').value,max_seconds:Number($('ss-max').value)});await loadShareSound();notify('Share sound saved.')});
+$('ss-upload').onclick=()=>action(async()=>{const f=$('ss-upload-file').files[0];if(!f)throw Error('Choose a MIDI file.');const form=new FormData();form.append('midi',f);await request('share-sound-upload',form);$('ss-upload-file').value='';await loadShareSound();notify('MIDI uploaded and selected. Try Test play.')});
+$('ss-test').onclick=()=>action(async()=>{await request('share-sound-test',{});notify('Playing on the board beeper.')});
+$('ss-remove').onclick=()=>action(async()=>{await request('share-sound-remove',{});await loadShareSound();notify('MIDI removed; back to woop woop.')});
+
+// Live hardware panel: LEDs, fans, CPU use (every 3 s) and the miner log (every status poll).
+let hwLast=null,hwTimer=null,fanTouched=false;
+const rpm=r=>r===null||r===undefined?'Measuring…':r<1?'Stopped or not connected':fmt(r)+' RPM';
+function greenFlash(){const g=$('led-green');g.classList.remove('flash');void g.offsetWidth;g.classList.add('flash')}
+async function loadHW(){const h=await request('hw');hwLast=h;const l=h.leds||{};
+  $('led-blue').classList.toggle('breathe',!!l.blue_breathing);$('led-blue-t').textContent=l.blue_breathing?'breathing · mining':l.ledd?'off · not mining':'daemon not running';
+  $('led-green').classList.toggle('on',!!l.green);$('led-red').classList.toggle('on',!!l.red);
+  $('hw-fan1').textContent=rpm((h.fans||[])[0]);$('hw-fan2').textContent=rpm((h.fans||[])[1]);
+  $('hw-duty').textContent=h.fan_percent==null?'—':fmt(h.fan_percent)+'%';
+  const c=h.cpu||{};$('hw-cpu').textContent=c.busy==null?'Measuring…':fmt(c.busy)+'% (miner '+fmt(c.miner)+'%)';
+  $('cpu-use-now').textContent=c.busy==null?'—':fmt(c.busy)+'%';$('cpu-miner-share').textContent='Miner '+(c.miner==null?'—':fmt(c.miner)+'%');
+  if(!fanTouched&&h.fan_percent!=null){$('fan-pct').value=Math.round(h.fan_percent);$('fan-pct-out').textContent=Math.round(h.fan_percent)+'%'}}
+async function loadLog(){const d=await request('cpu-logs').catch(()=>null);if(!d)return;const p=$('cpu-log'),end=p.scrollTop+p.clientHeight>=p.scrollHeight-20;p.textContent=d.text;if($('log-follow').checked||end)p.scrollTop=p.scrollHeight}
+$('fan-pct').oninput=()=>{fanTouched=true;$('fan-pct-out').textContent=$('fan-pct').value+'%'};
+$('fan-save').onclick=()=>action(async()=>{await request('fan-save',{percent:Number($('fan-pct').value)});fanTouched=false;await loadHW();notify('Fan set to '+$('fan-pct').value+'%.')});

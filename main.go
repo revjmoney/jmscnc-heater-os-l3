@@ -39,7 +39,7 @@ import (
 //go:embed web/*
 var assets embed.FS
 
-const release = "0.1.6"
+const release = "0.1.8"
 const maxRootfs = 32 * 1024 * 1024
 const keepPassword = "__KEEP_PASSWORD__"
 
@@ -1117,7 +1117,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if action == "" {
 		action = "status"
 	}
-	reads := map[string]bool{"status": true, "settings": true, "logs": true, "update-state": true, "recovery-backup": true, "schedule": true, "hardware-layout": true, "dev-support": true}
+	reads := map[string]bool{"status": true, "settings": true, "logs": true, "update-state": true, "recovery-backup": true, "schedule": true, "hardware-layout": true, "dev-support": true, "share-sound": true, "hw": true, "cpu-logs": true}
 	if reads[action] && r.Method != "GET" {
 		jsonResponse(w, 405, map[string]any{"error": "Use GET"})
 		return
@@ -1225,6 +1225,22 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			result = map[string]any{"text": string(b)}
 		}
+	case "hw":
+		result = a.hwState()
+	case "cpu-logs":
+		result = minerLogTail()
+	case "fan-save":
+		result, e = a.saveFan(r.Body)
+	case "share-sound":
+		result = a.shareSoundState()
+	case "share-sound-save":
+		result, e = a.saveShareSound(r.Body)
+	case "share-sound-upload":
+		result, e = a.uploadShareSound(r)
+	case "share-sound-remove":
+		result, e = a.removeShareSound()
+	case "share-sound-test":
+		result, e = a.testShareSound()
 	case "stage-update":
 		result, e = a.stageUpdate(r)
 	case "apply-update":

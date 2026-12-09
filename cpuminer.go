@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -28,6 +30,7 @@ func (a *App) cpuStatus() (any, error) {
 		return nil, errors.New("CPU miner status file is unreadable")
 	}
 	warnings := []string{}
+	fans := a.fanRPM()
 	if t := number(s["time"]); t > 0 && time.Since(time.Unix(int64(t), 0)) > time.Minute {
 		warnings = append(warnings, "CPU miner status is over a minute old; the miner may have stopped")
 	}
@@ -48,12 +51,12 @@ func (a *App) cpuStatus() (any, error) {
 	pool := map[string]any{"id": 0, "status": status, "priority": 0, "url": "stratum+tcp://" + text(s["pool"]), "worker": text(s["worker"]), "active": connected, "accepted": accepted, "rejected": rejected, "last_share": 0, "difficulty": number(s["difficulty"])}
 	algo := text(s["algo"])
 	return map[string]any{"time": time.Now().Unix(), "mode": "cpu", "algo": algo,
-		"version": map[string]any{"Type": "Antminer L3+", "Miner": "l3cpu (control board CPU, " + strings.ToUpper(algo) + ")"},
+		"version":  map[string]any{"Type": "Antminer L3+", "Miner": "l3cpu (control board CPU, " + strings.ToUpper(algo) + ")"},
 		"hashrate": number(s["hashrate"]), "average_hashrate": number(s["average_hashrate"]), "unit": "H/s",
 		"elapsed": number(s["elapsed"]), "accepted": accepted, "rejected": rejected, "stale": 0, "hardware_errors": 0, "rejected_percent": pct,
-		"frequency": nil, "fans": []any{nil, nil}, "boards": boards, "pools": []map[string]any{pool}, "warnings": warnings,
+		"frequency": nil, "fans": fans, "boards": boards, "pools": []map[string]any{pool}, "warnings": warnings,
 		"raw": map[string]any{"cpu_miner": s}, "preview": a.Preview,
-		"cpu": map[string]any{"hashes": number(s["hashes"]), "submitted": number(s["submitted"]), "difficulty": number(s["difficulty"]), "connected": connected, "earnings": s["earnings"], "system": boardStats()}}, nil
+		"cpu": map[string]any{"hashes": number(s["hashes"]), "submitted": number(s["submitted"]), "difficulty": number(s["difficulty"]), "connected": connected, "earnings": s["earnings"], "system": boardStats(), "fans": fans}}, nil
 }
 
 // boardStats: a few cheap numbers from /proc for the CPU-miner page.
@@ -81,6 +84,72 @@ func boardStats() map[string]any {
 			out["mem_total_mb"] = kb["MemTotal"] / 1024
 			out["mem_used_mb"] = (kb["MemTotal"] - free) / 1024
 		}
+	}
+	return out
+}
+
+// Fan tach: Bitmain's boot script exports FAN_SPEED0 (gpio112) and FAN_SPEED1 (gpio110) with a
+// falling-edge interrupt, so the kernel already counts every tach pulse in /proc/interrupts
+// (named "gpiolib"; on this 3.8 kernel the GPIO IRQ is gpio + 144). Each status poll compares the
+// counts with the previous poll's sample. Standard fans give two pulses per revolution.
+var (
+	interruptsPath = "/proc/interrupts"
+	fanGPIOs       = []int{112, 110}
+)
+
+const gpioIRQBase = 144
+
+func readGPIOIRQCounts() map[int]float64 {
+	out := map[int]float64{}
+	b, e := os.ReadFile(interruptsPath)
+	if e != nil {
+		return out
+	}
+	for _, l := range strings.Split(string(b), "\n") {
+		f := strings.Fields(l)
+		if len(f) < 3 || f[len(f)-1] != "gpiolib" {
+			continue
+		}
+		irq, e1 := strconv.Atoi(strings.TrimSuffix(f[0], ":"))
+		n, e2 := strconv.ParseFloat(f[1], 64)
+		if e1 == nil && e2 == nil {
+			out[irq] = n
+		}
+	}
+	return out
+}
+
+func (a *App) fanRPM() []any {
+	if a.StateDir == "" {
+		return make([]any, len(fanGPIOs))
+	}
+	now := time.Now()
+	counts := readGPIOIRQCounts()
+	path := filepath.Join(a.StateDir, "fan-sample.json")
+	var prev struct {
+		Time   float64            `json:"time"`
+		Counts map[string]float64 `json:"counts"`
+	}
+	if b, e := os.ReadFile(path); e == nil {
+		json.Unmarshal(b, &prev)
+	}
+	cur := map[string]float64{}
+	for k, v := range counts {
+		cur[strconv.Itoa(k)] = v
+	}
+	if b, e := json.Marshal(map[string]any{"time": float64(now.UnixNano()) / 1e9, "counts": cur}); e == nil {
+		atomicFile(path, b, 0600)
+	}
+	out := make([]any, len(fanGPIOs))
+	dt := float64(now.UnixNano())/1e9 - prev.Time
+	for i, g := range fanGPIOs {
+		irq := strconv.Itoa(g + gpioIRQBase)
+		c, ok := cur[irq]
+		p, okp := prev.Counts[irq]
+		if !ok || !okp || dt < 1 || dt > 120 || c < p {
+			continue // no tach line, or no usable previous sample yet
+		}
+		out[i] = (c - p) / dt * 60 / 2
 	}
 	return out
 }

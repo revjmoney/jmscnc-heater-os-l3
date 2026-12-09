@@ -23,3 +23,25 @@
 table.kv th{text-align:left;color:var(--muted);font-weight:500;padding:8px 12px 8px 0;white-space:nowrap}table.kv td{padding:8px 0;word-break:break-all}
 @media (max-width:900px){.cpu-hero{flex-direction:column;text-align:center}.hero-pool{justify-content:center}}
 @media (prefers-reduced-motion:reduce){.core .ring,.core .glow,.earn-bar,.share-toast{animation:none!important}}
+
+/* compact layout (0.1.8) */
+main{padding:16px 20px}header{margin-bottom:12px}aside{padding:18px 14px}nav{margin-top:22px;gap:3px}nav button{padding:8px 10px}
+.aside-bottom{line-height:1.5}.aside-bottom small{margin-top:10px}h1{font-size:22px}h2{font-size:14px;margin:0 0 8px}p{line-height:1.5;margin:6px 0}
+.card{padding:13px 15px;margin-bottom:10px;border-radius:10px}.grid{gap:10px}.metrics{gap:10px;margin-bottom:10px}
+.metric{padding:11px 14px}.metric strong{font-size:23px;margin:5px 0 3px}.eyebrow{margin-bottom:4px}
+.chart{height:135px}.chart-foot{margin-top:5px}td,th{padding:5px 8px}table.kv th{padding:4px 10px 4px 0}table.kv td{padding:4px 0}
+.actions{margin-top:10px;gap:6px}button,.button{padding:6px 11px}input,select,textarea{padding:6px 8px}.check{margin:8px 0}.file-label{margin:8px 0}
+.form-grid{gap:10px}.form-grid input,.form-grid select{margin-top:4px}.notice{padding:8px 12px;margin-bottom:10px}
+.cpu-hero{padding:10px 16px;gap:16px;margin-bottom:10px}.cpu-hero .core{width:96px;height:96px;flex:none}.hero-rate{font-size:36px}.hero-main{gap:3px}
+.earn-grid{gap:8px;margin:8px 0}.earn-grid div{padding:8px}.earn-grid strong{margin:4px 0 2px;font-size:15px}.earn-sofar{margin:4px 0 6px}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+pre.log{max-height:260px;height:260px;margin:0;padding:8px 10px;font-size:10.5px;line-height:1.45}
+.led-row{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 8px;font-size:12px}.led-row span{display:flex;align-items:center;gap:6px}
+.led{width:13px;height:13px;border-radius:50%;display:inline-block;background:var(--surface2);border:1px solid var(--line)}
+.led.blue.breathe{background:#3d8bff;animation:breathe 4s ease-in-out infinite}
+.led.green.on,.led.green.flash{background:#3ddc84;box-shadow:0 0 9px #3ddc84}.led.green.flash{animation:gflash .24s steps(1) 2}
+.led.red.on{background:#ff5a5a;box-shadow:0 0 9px #ff5a5a}
+@keyframes breathe{0%,100%{opacity:.08;box-shadow:none}50%{opacity:1;box-shadow:0 0 12px #3d8bff}}
+@keyframes gflash{0%{opacity:1}50%{opacity:.1}}
+@media(max-width:1150px){.grid.three{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.grid.three{grid-template-columns:1fr}}

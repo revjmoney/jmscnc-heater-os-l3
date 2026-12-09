@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strconv"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -68,5 +69,28 @@ func TestCPUModeAllowsWritesWithoutCGMiner(t *testing.T) {
 	req.Header.Set("X-L3-CSRF", "wrong")
 	if a.writable(req) == nil {
 		t.Fatal("CPU mode must still check the CSRF token")
+	}
+}
+
+func TestFanRPMFromTachInterrupts(t *testing.T) {
+	dir := t.TempDir()
+	interruptsPath = filepath.Join(dir, "interrupts")
+	a := &App{StateDir: dir}
+	write := func(c254, c256 int) {
+		os.WriteFile(interruptsPath, []byte("           CPU0\n150:          0      GPIO  mmc0\n254:   "+itoa(int64(c254))+"      GPIO  gpiolib\n256:  "+itoa(int64(c256))+"      GPIO  gpiolib\n"), 0o644)
+	}
+	write(5, 1000)
+	if f := a.fanRPM(); f[0] != nil || f[1] != nil {
+		t.Fatalf("first sample has no rate yet: %v", f)
+	}
+	// pretend the previous sample was 10 s ago: gpio112 (irq 256) +300 pulses, gpio110 (irq 254) none
+	os.WriteFile(filepath.Join(dir, "fan-sample.json"), []byte(`{"time":`+strconv.FormatFloat(float64(time.Now().UnixNano())/1e9-10, 'f', 3, 64)+`,"counts":{"254":5,"256":1000}}`), 0o600)
+	write(5, 1300)
+	f := a.fanRPM()
+	if r, ok := f[0].(float64); !ok || r < 850 || r > 950 {
+		t.Fatalf("fan 1 want ~900 RPM, got %v", f[0])
+	}
+	if f[1] != 0.0 {
+		t.Fatalf("fan 2 stopped want 0, got %v", f[1])
 	}
 }

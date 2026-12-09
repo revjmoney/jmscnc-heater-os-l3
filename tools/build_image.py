@@ -4,7 +4,7 @@ from pathlib import Path
 from image_format import unpack_image, pack_image, put
 
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='0.1.6'
+VERSION='0.1.8'
 BASE_SHA='5b3fbe1132f050d770f25f91a97312b098496aba856f76e52c336c69c31953c1'
 BACKUP_FILES={'cgminer.conf','network.conf','dropbear','shadow','lighttpd-htdigest.user','dropbear_rsa_host_key'}
 
