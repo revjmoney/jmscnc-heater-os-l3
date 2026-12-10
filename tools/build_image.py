@@ -4,7 +4,7 @@ from pathlib import Path
 from image_format import unpack_image, pack_image, put
 
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='0.1.9'
+VERSION='0.1.10'
 BASE_SHA='5b3fbe1132f050d770f25f91a97312b098496aba856f76e52c336c69c31953c1'
 BACKUP_FILES={'cgminer.conf','network.conf','dropbear','shadow','lighttpd-htdigest.user','dropbear_rsa_host_key'}
 
@@ -121,7 +121,7 @@ def build(base,backup,binary,signer,keydir,destination):
     watchdog=watchdog.replace('sleep $check_inter','sleep $check_inter\n\t[ -e /tmp/l3lab/staged/install.lock ] && continue\n\t[ -e /tmp/l3lab/cgminer.off ] && continue')
     put(entries,'sbin/monitorcg',watchdog.encode(),0o100755)
     put(entries,'www/pages/classic.html',original['www/pages/index.html'][1],0o100644)
-    for name in ('index.html','style.css','app.js','cpu.js','monkey.png'):
+    for name in ('index.html','style.css','app.js','cpu.js','board.js','monkey.png'):
         put(entries,'www/pages/'+name,(ROOT/'web'/name).read_bytes(),0o100644)
     put(entries,'www/pages/cgi-bin/l3lab.cgi',b'#!/bin/sh\nexec /usr/bin/l3lab\n',0o100755)
     # Remove the vendor's optional cloud monitoring binary and its web page.
@@ -191,7 +191,7 @@ echo 'Temporary dashboard installed. Open the miner root page and use its signed
     hotfix=io.BytesIO()
     with tarfile.open(fileobj=hotfix,mode='w:gz',format=tarfile.USTAR_FORMAT) as t:
         link=tarfile.TarInfo('l3lab-root');link.type=tarfile.SYMTYPE;link.linkname='/';link.mode=0o755;t.addfile(link)
-        for name,data,mode in [(f'usr/bin/l3lab-v{VERSION}',binarybytes,0o755),('etc/l3lab/build.json',new['etc/l3lab/build.json'][1],0o644),('www/pages/index.html',(ROOT/'web/index.html').read_bytes(),0o644),('www/pages/style.css',(ROOT/'web/style.css').read_bytes(),0o644),('www/pages/app.js',(ROOT/'web/app.js').read_bytes(),0o644),('www/pages/cpu.js',(ROOT/'web/cpu.js').read_bytes(),0o644),('www/pages/monkey.png',(ROOT/'web/monkey.png').read_bytes(),0o644),('www/pages/cgi-bin/l3lab.cgi',f'#!/bin/sh\nexec /usr/bin/l3lab-v{VERSION}\n'.encode(),0o755)]:
+        for name,data,mode in [(f'usr/bin/l3lab-v{VERSION}',binarybytes,0o755),('etc/l3lab/build.json',new['etc/l3lab/build.json'][1],0o644),('www/pages/index.html',(ROOT/'web/index.html').read_bytes(),0o644),('www/pages/style.css',(ROOT/'web/style.css').read_bytes(),0o644),('www/pages/app.js',(ROOT/'web/app.js').read_bytes(),0o644),('www/pages/cpu.js',(ROOT/'web/cpu.js').read_bytes(),0o644),('www/pages/board.js',(ROOT/'web/board.js').read_bytes(),0o644),('www/pages/monkey.png',(ROOT/'web/monkey.png').read_bytes(),0o644),('www/pages/cgi-bin/l3lab.cgi',f'#!/bin/sh\nexec /usr/bin/l3lab-v{VERSION}\n'.encode(),0o755)]:
             h=tarfile.TarInfo('l3lab-root/'+name);h.mode=mode;h.size=len(data);h.mtime=0;t.addfile(h,io.BytesIO(data))
     (destination/f'l3lab-{VERSION}-updater-hotfix.tar.gz').write_bytes(hotfix.getvalue())
     report=dict(info,rootfs_bytes=len(candidate),rootfs_sha256=sha(candidate),update_sha256=sha(update),web_bootstrap_sha256=sha(boot.getvalue()),web_bootstrap_status='Offline structure checked; extraction behavior on actual stock BusyBox remains untested',original_entries=len(original),candidate_entries=len(new),changed_paths=changed,added_paths=added,removed_paths=removed,checks=['uImage header/payload CRCs','bounded newc round-trip','ARM ELF identity and static linkage','stock CGMiner unchanged','private owner signing key excluded from rootfs'])

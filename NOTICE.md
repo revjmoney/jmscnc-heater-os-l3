@@ -28,6 +28,15 @@ licenses and are **not redistributed here**.
   https://github.com/dreamlayers/acidwarp), distributed under the GPL.
 - `board-demo/lofi/` is MIT like the rest of this repository.
 
+## Board tools (`board-tools/`)
+
+- Everything in `board-tools/` is MIT like the rest of this repository, **except**
+  `board-tools/l3cpu/ypopt/`: the official optimized **yespower** code by
+  **Colin Percival** (Copyright 2005-2016, scrypt/Tarsnap) and **Alexander Peslyak**
+  (Copyright 2012-2019, yespower), under the **2-clause BSD license** stated at the top of
+  each file. Keep those notices with any copy or binary you distribute.
+- `l3cpu` carries the same developer-support slice as the dashboard (see `board-tools/README.md`).
+
 ## GPL and other upstream components (shipped inside the stock image, not here)
 
 - **CGMiner** (the `cgminer` binary and its scrypt driver): **GPL-3.0**. JMSCNC

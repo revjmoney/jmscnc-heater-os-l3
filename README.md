@@ -3,7 +3,7 @@
 Open-source custom firmware for the **Bitmain Antminer L3+** (Scrypt / LTC+DOGE) by
 **Rev. J. Money / JMSCNC**. It runs the miner as a controllable winter space heater
 with a clean local dashboard, and it can also mine on the control board's own CPU
-with the hashboards unplugged. Built on JMSCNC Heater OS. Version **0.1.9**.
+with the hashboards unplugged. Built on JMSCNC Heater OS. Version **0.1.10**.
 
 [jmscnc.com](https://jmscnc.com) · [rotatocam.com](https://rotatocam.com) ·
 [☕ Buy me a coffee](https://buymeacoffee.com/revjmoney)
@@ -14,14 +14,15 @@ with the hashboards unplugged. Built on JMSCNC Heater OS. Version **0.1.9**.
 [![gitleaks](https://github.com/revjmoney/orphan-l3/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/revjmoney/orphan-l3/actions/workflows/gitleaks.yml)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?logo=buymeacoffee&logoColor=000)](https://buymeacoffee.com/revjmoney)
 
-> **Status:** runs on the author's own L3+ control board (0.1.9 flashed and
-> read back 2026-12-09). Not yet qualified on a second unit. Treat NAND flashing
+> **Status:** runs on the author's own L3+ control board (0.1.10 flashed and
+> read back 2026-12-10). Not yet qualified on a second unit. Treat NAND flashing
 > as brick-risk and keep a recovery method ready. See [Safety](#safety-and-recovery).
 
 - No cloud account, no analytics, no dashboard telemetry.
 - The stock `cgminer` mining binary is kept **byte-for-byte unchanged**.
 - The only outbound mining connection this firmware adds is the optional,
-  opt-out **developer-support slice** (1% by default, see below).
+  opt-out **developer-support slice** (1% by default, see below). The CPU miner
+  `l3cpu` follows the same setting.
 
 ---
 
@@ -56,8 +57,12 @@ The source (C for the board, Python for the music) is in **[`board-demo/`](board
 
 ## Screenshots
 
-| CPU mining (no hashboards) | Hashboard mining |
+| Overview: CPU miner active, hashboards idle | Board menu (everything the SSH menu does) |
 |---|---|
+| [![Overview](docs/screenshots/overview-united.jpg)](docs/screenshots/overview-united.jpg) | [![Board menu](docs/screenshots/board-menu.jpg)](docs/screenshots/board-menu.jpg) |
+| **Web terminal (real board, root shell)** | **CPU miner pool and worker** |
+| [![Web terminal](docs/screenshots/web-terminal.jpg)](docs/screenshots/web-terminal.jpg) | [![CPU miner pool](docs/screenshots/cpu-pool.jpg)](docs/screenshots/cpu-pool.jpg) |
+| **CPU mining (no hashboards)** | **Hashboard mining** |
 | [![CPU mining](docs/screenshots/cpu-mining.jpg)](docs/screenshots/cpu-mining.jpg) | [![Overview](docs/screenshots/overview.jpg)](docs/screenshots/overview.jpg) |
 | **Hashboards & ASIC map** | **Mining settings** |
 | [![Hashboards](docs/screenshots/hashboards.jpg)](docs/screenshots/hashboards.jpg) | [![Mining settings](docs/screenshots/mining-settings.jpg)](docs/screenshots/mining-settings.jpg) |
@@ -67,9 +72,33 @@ The source (C for the board, Python for the music) is in **[`board-demo/`](board
 | [![Login menu](docs/screenshots/login-menu.jpg)](docs/screenshots/login-menu.jpg) | [![OLED](docs/screenshots/oled-intro.png)](docs/screenshots/oled-intro.png) |
 
 <sub>Dashboard shots use a simulated miner with example data (example pool and worker, made-up
-numbers); no real account or network details. The login menu was captured from a real board.</sub>
+numbers); no real account or network details. The login menu and the web terminal were
+captured from a real board.</sub>
 
 ---
+
+## What's new in 0.1.10
+
+- **Board menu page**: every option of the SSH login menu in the dashboard. Pause
+  and resume mining, switch between CPU and hashboard mining (type YES, reboots),
+  play the OLED demo show or loop one of its 42 effects, the share sound, fan speed,
+  the per-connector hashboard health check (type GO) and the CPU speed test with a
+  live log, reboot.
+- **Web terminal**: a real root shell on the board in the browser, behind the
+  dashboard's login, the same as SSH. It opens the ORPHAN/L3+ menu; "S" drops to the
+  shell. Colours, cursor keys, Ctrl+C, paste and scrollback work. A small helper on
+  the board owns the shell on a pseudo-terminal, so the session survives page
+  reloads for 20 minutes.
+- **One dashboard for both kinds of mining**: the overview always shows the CPU
+  miner and the hashboards. The active one is on top and the idle one is greyed out
+  with a pointer to the mode switch. Hashboard pages stay reachable in CPU mode.
+- **CPU miner pool and worker** on the Pools page (writes `/config/l3cpu.args`;
+  l3cpu has no built-in login any more).
+- **Developer support for the CPU miner**: l3cpu uses the same opt-out Dev support
+  setting as the hashboards (1% of each hour by default, 0 to 5%, or off).
+- **Board tools are public**: the CPU miner, login menu, mode switch, hashboard
+  check, LED, clock and sound tools are in [`board-tools/`](board-tools/).
+- Deep links: `/#/board`, `/#/pools` and so on open that page.
 
 ## What's new in 0.1.9
 
@@ -83,9 +112,7 @@ numbers); no real account or network details. The login menu was captured from a
 - **Share sound**: the board beeper plays a short chirp (or any MIDI you upload)
   on every accepted share.
 - The OLED status screen, demo show and piezo music player are in
-  [`board-demo/`](board-demo/). The other companion board tools (CPU miner, the
-  SSH login menu with a hashboard mode switch and a per-connector hashboard
-  health check) live in a separate project and are not part of this repo yet.
+  [`board-demo/`](board-demo/).
 
 ---
 
@@ -235,17 +262,17 @@ bootstrap. Short version:
    live firmware is the July 10, 2019 base.
 2. **Bootstrap the dashboard.** You have two routes:
    - **Web bootstrap:** in stock *System → Upgrade*, upload
-     `firmware/l3lab-0.1.9-web-bootstrap-candidate.tar.gz` with "keep settings".
+     `firmware/l3lab-0.1.10-web-bootstrap-candidate.tar.gz` with "keep settings".
      A stock signature error is expected and does **not** prove success. Reload
      the miner's root page and check ORPHAN/L3+ loads and shows the correct
      model. If it does not, stop and use the SSH/recovery route instead; do not
      re-upload packages repeatedly.
    - **SSH overlay:** with root SSH (from the unlock above), review and run
-     `firmware/l3lab-0.1.9-bootstrap-overlay.tar.gz`'s `install-overlay.sh`. This
+     `firmware/l3lab-0.1.10-bootstrap-overlay.tar.gz`'s `install-overlay.sh`. This
      installs the temporary dashboard into RAM; a reboot loses it until the
      signed update is written.
 3. **Stage the signed update.** In ORPHAN/L3+ → *Firmware updates*, upload
-   the **owner-signed** `firmware/l3lab-0.1.9-update.tar.gz`. The backend checks
+   the **owner-signed** `firmware/l3lab-0.1.10-update.tar.gz`. The backend checks
    the owner signature, model, payload hash, uImage CRCs, the real rootfs
    partition, good NAND blocks, spare capacity and RAM. Any failed check blocks
    installation.
@@ -267,14 +294,19 @@ cut needs your saved recovery image and a working recovery method.
 
 Open `http://<miner-ip>/` (press Ctrl+F5 if the browser cached old files).
 
-- **Overview:** live hashrate, accepted/rejected, hottest chip, hardware errors,
-  in-browser hashrate and temperature charts, board health, fans, active pool.
-- **CPU mining view** (hashboards unplugged, cgminer off): CPU hashrate and
-  shares, CPU use chart, LEDs, fan RPMs and fan slider, share sound, expected
-  earnings, live miner log. Hashboard-only pages are hidden in this mode.
+- **Overview:** a mode strip (CPU or hashboard mining, mining or paused), then both
+  miners. The active one comes first; the idle one is greyed out.
+  - **CPU miner:** CPU hashrate and shares, CPU use chart, LEDs, fan RPMs and fan
+    slider, share sound, expected earnings, live miner log.
+  - **Hashboards:** live hashrate, accepted/rejected, hottest chip, hardware errors,
+    hashrate and temperature charts, board health, fans, active pool.
+- **Board menu:** everything the SSH login menu does (pause, mode switch, demo show,
+  share sound, fan, hashboard health check, speed test, reboot) and a web terminal
+  with the same login as SSH. Needs the board tools in `/config`
+  ([`board-tools/`](board-tools/)); missing tools are listed and their buttons stay off.
 - **Hashboards:** per-chain ASIC map (72 per board), temps, hardware errors.
-- **Pools & workers:** edit pool failover order; stored passwords are preserved
-  unless replaced.
+- **Pools & workers:** the CPU miner's pool, worker and algorithm, and the
+  hashboard pool failover order; stored passwords are preserved unless replaced.
 - **Mining settings:** all 142 discovered CGMiner options with readable names,
   descriptions and units; search and group filters. Dangerous/connection-critical
   options are shown but require SSH, not the web form.
@@ -292,7 +324,10 @@ flash-write loop runs on the miner.
 
 ORPHAN/L3+ is free and open source. To help fund the work, it can donate a
 small, clearly shown slice of each hour's mining to the developer's pool, then
-switch straight back to your own pools.
+switch straight back to your own pools. The same setting covers both miners: cgminer
+on the hashboards (below) and the CPU miner `l3cpu`, which reconnects to the
+developer's Mining-Dutch account for its slice and back to your login after it
+(see [`board-tools/README.md`](board-tools/README.md)).
 
 - **On at 1% by default (opt-out).** 1% is about **36 seconds of every hour**.
   The Dev support page shows it plainly, with a one-click **Turn off (0%)** and a

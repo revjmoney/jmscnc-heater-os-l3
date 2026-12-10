@@ -15,6 +15,8 @@ func fakeBoard(t *testing.T) (*App, string) {
 	for _, d := range []string{pwmDir, filepath.Join(gpioDir, "gpio23"), filepath.Join(gpioDir, "gpio45"), procDir, filepath.Join(dir, "cfg"), filepath.Join(dir, "state")} {
 		os.MkdirAll(d, 0o755)
 	}
+	boardConfig = filepath.Join(dir, "cfg")
+	os.WriteFile(filepath.Join(boardConfig, "mode"), []byte("cpu\n"), 0o644)
 	os.WriteFile(filepath.Join(pwmDir, "period_ns"), []byte("100000\n"), 0o644)
 	os.WriteFile(filepath.Join(pwmDir, "duty_ns"), []byte("100000\n"), 0o644)
 	return &App{ConfigDir: filepath.Join(dir, "cfg"), StateDir: filepath.Join(dir, "state")}, dir

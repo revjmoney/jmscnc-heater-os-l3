@@ -56,7 +56,7 @@ func (a *App) cpuStatus() (any, error) {
 		"elapsed": number(s["elapsed"]), "accepted": accepted, "rejected": rejected, "stale": 0, "hardware_errors": 0, "rejected_percent": pct,
 		"frequency": nil, "fans": fans, "boards": boards, "pools": []map[string]any{pool}, "warnings": warnings,
 		"raw": map[string]any{"cpu_miner": s}, "preview": a.Preview,
-		"cpu": map[string]any{"hashes": number(s["hashes"]), "submitted": number(s["submitted"]), "difficulty": number(s["difficulty"]), "connected": connected, "earnings": s["earnings"], "system": boardStats(), "fans": fans}}, nil
+		"cpu": map[string]any{"hashes": number(s["hashes"]), "submitted": number(s["submitted"]), "difficulty": number(s["difficulty"]), "connected": connected, "needs_login": s["needs_login"] == true, "dev_slice": s["dev_slice"] == true, "earnings": s["earnings"], "system": boardStats(), "fans": fans}}, nil
 }
 
 // boardStats: a few cheap numbers from /proc for the CPU-miner page.

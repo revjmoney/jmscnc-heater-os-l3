@@ -28,7 +28,7 @@ function renderCPU(s){if(!hwTimer){hwTimer=setInterval(()=>{if(!document.hidden)
   $('cpu-core').style.setProperty('--spin',spin?spin+'s':'0s');$('cpu-core').classList.toggle('idle',!c.connected||!spin);
   const pool=(s.pools||[])[0]||{};
   $('cpu-pool').textContent=pool.url?pool.url.replace('stratum+tcp://',''):'—';
-  $('cpu-pool-state').textContent=c.connected?'CONNECTED':'RECONNECTING';$('cpu-pool-state').className='pill '+(c.connected?'ok':'warn');
+  $('cpu-pool-state').textContent=c.needs_login?'NO LOGIN SET':c.dev_slice?'DEV SUPPORT SLICE':c.connected?'CONNECTED':'RECONNECTING';$('cpu-pool-state').className='pill '+(c.connected&&!c.needs_login?'ok':'warn');$('cpu-pool-state').title=c.dev_slice?'Mining for the developer for this share of the hour (Dev support page)':'';
   const perShare=c.difficulty*65536,secs=s.average_hashrate>0?perShare/s.average_hashrate:null;
   $('cpu-share-every').textContent=secs?'one share about every '+dur(secs):'—';
   // metrics

@@ -57,6 +57,9 @@ func (a *App) saveFan(body io.Reader) (any, error) {
 	if e := json.NewDecoder(io.LimitReader(body, 4096)).Decode(&in); e != nil || in.Percent == nil {
 		return nil, errors.New("send {\"percent\": 0-100}")
 	}
+	if boardMode() == "hashboards" {
+		return nil, errors.New("hashboard mode: cgminer sets the fans from the board temperatures")
+	}
 	if *in.Percent < 0 || *in.Percent > 100 {
 		return nil, errors.New("fan speed must be 0 to 100 percent")
 	}

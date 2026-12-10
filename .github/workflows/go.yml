@@ -33,3 +33,12 @@ jobs:
           GOOS: linux
           GOARCH: arm
           GOARM: '7'
+      - name: board tools (l3cpu, beep, dixie, mpuclk) vet and test
+        working-directory: board-tools/l3cpu
+        run: |
+          go vet ./...
+          go test ./...
+          GOOS=linux GOARCH=arm GOARM=7 go vet ./...
+        env:
+          CGO_ENABLED: '0'
+          GOTOOLCHAIN: auto

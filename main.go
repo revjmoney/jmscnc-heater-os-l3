@@ -39,7 +39,7 @@ import (
 //go:embed web/*
 var assets embed.FS
 
-const release = "0.1.9"
+const release = "0.1.10"
 const maxRootfs = 32 * 1024 * 1024
 const keepPassword = "__KEEP_PASSWORD__"
 
@@ -296,10 +296,33 @@ func nullablePositive(v any) any {
 	}
 	return n
 }
+// status reports the miner of the board's current mode, plus the board mode and pause state, so the
+// dashboard can show both views at once and mark which one is running.
 func (a *App) status() (any, error) {
-	if cpuMode() {
-		return a.cpuStatus()
+	mode := boardMode()
+	var res any
+	var e error
+	if mode == "cpu" {
+		res, e = a.cpuStatus()
+	} else if minePaused() && !cgminerRunning() {
+		e = errors.New("mining is paused")
+	} else {
+		res, e = a.asicStatus()
 	}
+	if e != nil {
+		if minePaused() {
+			return map[string]any{"time": time.Now().Unix(), "mode": mode, "board_mode": mode, "paused": true, "idle": true}, nil
+		}
+		return nil, e
+	}
+	if m, ok := res.(map[string]any); ok {
+		m["board_mode"] = mode
+		m["paused"] = minePaused()
+	}
+	return res, nil
+}
+
+func (a *App) asicStatus() (any, error) {
 	commands := []string{"version", "summary", "stats", "pools"}
 	results := make([]map[string][]map[string]any, 4)
 	errs := make([]error, 4)
@@ -517,8 +540,8 @@ func (a *App) writable(r *http.Request) error {
 			return fail(403, "Cross-origin request rejected")
 		}
 	}
-	if cpuMode() {
-		// CPU-miner mode turns cgminer off on purpose, so its API cannot answer the model check.
+	if cpuMode() || boardMode() == "cpu" || minePaused() {
+		// CPU-miner mode (or paused mining) turns cgminer off on purpose, so its API cannot answer the model check.
 		// The firmware updater still checks the model in the signed manifest.
 		return nil
 	}
@@ -1117,7 +1140,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if action == "" {
 		action = "status"
 	}
-	reads := map[string]bool{"status": true, "settings": true, "logs": true, "update-state": true, "recovery-backup": true, "schedule": true, "hardware-layout": true, "dev-support": true, "share-sound": true, "hw": true, "cpu-logs": true}
+	reads := map[string]bool{"status": true, "settings": true, "logs": true, "update-state": true, "recovery-backup": true, "schedule": true, "hardware-layout": true, "dev-support": true, "share-sound": true, "hw": true, "cpu-logs": true, "board": true, "board-job-log": true, "cpu-pool": true}
 	if reads[action] && r.Method != "GET" {
 		jsonResponse(w, 405, map[string]any{"error": "Use GET"})
 		return
@@ -1225,6 +1248,28 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			result = map[string]any{"text": string(b)}
 		}
+	case "board":
+		result, e = a.boardInfo()
+	case "cpu-pool":
+		result, e = a.cpuPoolSettings()
+	case "cpu-pool-save":
+		result, e = a.saveCPUPool(r)
+	case "board-mine":
+		result, e = a.boardMine(r)
+	case "board-mode":
+		result, e = a.boardSwitchMode(r)
+	case "board-demo":
+		result, e = a.boardDemo(r)
+	case "board-beep":
+		result, e = a.boardBeep()
+	case "board-job":
+		result, e = a.boardJob(r)
+	case "board-job-log":
+		result, e = a.jobLog()
+	case "term-open":
+		result, e = a.termOpen()
+	case "term-read", "term-write", "term-resize", "term-close":
+		result, e = a.termOp(r, action[len("term-"):])
 	case "hw":
 		result = a.hwState()
 	case "cpu-logs":
@@ -1321,6 +1366,8 @@ func main() {
 	worker := flag.String("flash-worker", "", "Run the validated rootfs flash worker")
 	expectedSHA := flag.String("expected-sha", "", "Exact reviewed image SHA-256 required by the flash worker")
 	scheduler := flag.Bool("scheduler", false, "Run the daily mining pause scheduler on the miner")
+	termDaemon := flag.String("term-daemon", "", "Internal: run the web terminal helper for this state directory")
+	boardDir := flag.String("board-config", "/config", "Where the ORPHAN/L3+ board tools and their flags live")
 	flag.Parse()
 	if *keygen != "" {
 		pub, priv, e := ed25519.GenerateKey(rand.Reader)
@@ -1347,6 +1394,14 @@ func main() {
 		}
 		if e = atomicFile(*sign+".sig", ed25519.Sign(p, b), 0600); e != nil {
 			panic(e)
+		}
+		return
+	}
+	boardConfig = *boardDir
+	if *termDaemon != "" {
+		if e := runTermDaemon(*termDaemon); e != nil {
+			fmt.Fprintln(os.Stderr, e)
+			os.Exit(1)
 		}
 		return
 	}

@@ -16,6 +16,8 @@ func TestCPUModeStatusReadsMinerFile(t *testing.T) {
 		t.Fatal("cpu mode on without the flag")
 	}
 	os.WriteFile(cgminerOffFlag, nil, 0o644)
+	boardConfig = dir
+	os.WriteFile(filepath.Join(dir, "mode"), []byte("cpu\n"), 0o644)
 	a := &App{}
 	if _, e := a.status(); e == nil {
 		t.Fatal("want an error before the miner has reported")
